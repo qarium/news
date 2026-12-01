@@ -37,7 +37,7 @@ agents:
 # Audio version of the article (the `audio` stage): Speechify narration settings.
 audio:
   intro: "С вами QArium и вы слушаете выпуск новостей о разработке."
-  outro: "Спасибо за прослушивание. Подписывайтесь на канал QArium, чтобы не пропустить новые выпуски новостей о разработке."
+  outro: "Спасибо за прослушивание. Подписывайтесь на QArium, чтобы не пропустить новые выпуски новостей."
   # Speechify voice "Vladimir" (ru-RU, male); the id differs from the display name.
   # Other ids: GET https://api.speechify.ai/v1/voices?type=shared&locale=ru&model=simba-3.5
   voice_id: "tikhon"

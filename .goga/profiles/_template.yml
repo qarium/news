@@ -47,9 +47,9 @@ agents:
 # Audio version of the article (the `audio` stage): Speechify narration settings.
 audio:
   # Spoken before the article title, in the content language.
-  intro: "<intro phrase, e.g.: You are listening to the issue of the channel>"
+  intro: "<intro phrase, e.g.: You are listening to <channel name>, the <topic> news issue>"
   # Spoken after the last chapter, behind the final sample; empty = no outro.
-  outro: "<outro phrase, e.g.: Thanks for listening; subscribe for the next issue>"
+  outro: "<outro phrase, e.g.: Thanks for listening; subscribe to <channel name> for the next issues>"
   # Speechify voice id. The API field is display_name and the id may differ from it
   # ("Vladimir" is id `tikhon`). List the voices of the content language with:
   #   curl "https://api.speechify.ai/v1/voices?type=shared&locale=ru&model=simba-3.5" \

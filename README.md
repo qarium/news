@@ -5,8 +5,8 @@ publication-ready materials: a short Telegram-style digest, a deep analytical lo
 the narrated audio version of the longread.
 
 The pipeline is defined with [goga](https://github.com/qarium) and parameterized by topic
-profiles — the same machinery serves IT (combined), AI, dev, DevOps, QA, design, product and
-beauty topics.
+profiles — the same machinery serves IT (combined), AI, dev, DevOps, QA, design and
+product topics.
 
 ## Quick start
 
@@ -79,12 +79,11 @@ Profiles live in `.goga/profiles/`:
 | `qa` | QA testing and software quality assurance |
 | `design` | digital product design (UI/UX) |
 | `product` | product development and product management |
-| `beauty` | beauty and cosmetology — the Telegram channel BANTIKOM |
 
 A profile sets the content/communication languages, the topic name, scoring hints
 (key players, landmark events, metrics), an optional editorial charter
-(`topic.editorial_focus`, injected into the search and merge prompts — `beauty`, `dev` and
-`it` use it to keep finance and corporate news out of the practitioner issues), the target audience, the `audio`
+(`topic.editorial_focus`, injected into the search and merge prompts — `dev` and `it` use
+it to keep finance and corporate news out of the practitioner issues), the target audience, the `audio`
 block (intro and outro phrases, voice, speaking rate, music bed and output format) and the
 agent groups
 (`lead` / `analyst` / `writer` / `editor`) — each group carries its agent name and
@@ -167,7 +166,7 @@ Results are written to (git-ignored):
 │   ├── pipelines/          # pipeline stages: prompts and stage assistants (inline declarations)
 │   ├── workflows/          # run agent + env, assistant delivery groups (from the profile's
 │   │                       # agents block), master prompt, topic context, artifact paths
-│   └── profiles/           # topic profiles (it, ai, dev, devops, qa, design, product, beauty)
+│   └── profiles/           # topic profiles (it, ai, dev, devops, qa, design, product)
 ├── samples/                # the jingle and the music bed (MP3)
 ├── skills/
 │   └── humanizer/SKILL.md  # humanizer skill — the writers' editorial pass (content only)

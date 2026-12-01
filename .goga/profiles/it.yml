@@ -1,0 +1,72 @@
+# Artifacts folder: .artifacts/<slug>/<issue date>/digest.md|article.md
+slug: it
+
+# Content language (final materials) and communication language (dialogue with the customer) — used by the workflow master prompt.
+content_language: "Russian"
+communication_language: "Russian"
+
+# Delivery groups for the workflow agents — per-topic tuning.
+agents:
+  # Each group = the agent name + its full launch env — swap freely per topic.
+  # The lead agent — runs the six pipeline stages (search…audio) and directs the assistants.
+  lead:
+    agent: "claude"
+    env:
+      ANTHROPIC_MODEL: "opus"
+      ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.3[1m]"
+      ANTHROPIC_BASE_URL: "https://api.z.ai/api/anthropic"
+  # Search-stage fact work and skepticism (fact-checker, hype-filter).
+  analyst:
+    agent: "codex"
+    env:
+      CODEX_MODEL: "gpt-6-sol"
+      CODEX_REASONING: "xhigh"
+  # Production chain: narrative, angles, style rewrites, longread team.
+  writer:
+    agent: "codex"
+    env:
+      CODEX_MODEL: "gpt-6-astra"
+      CODEX_REASONING: "high"
+  # Gates and final assembly (quality gate, managing editors, long-form writer).
+  editor:
+    agent: "codex"
+    env:
+      CODEX_MODEL: "gpt-6-astra"
+      CODEX_REASONING: "xhigh"
+
+# Audio version of the article (the `audio` stage): Speechify narration settings.
+audio:
+  intro: "Вы слушаете выпуск новостей об информационных технологиях."
+  outro: "Спасибо за прослушивание. Подписывайтесь на канал, чтобы не пропустить новые выпуски новостей об ИТ."
+  # Speechify voice "Vladimir" (ru-RU, male); the id differs from the display name.
+  # Other ids: GET https://api.speechify.ai/v1/voices?type=shared&locale=ru&model=simba-3.5
+  voice_id: "tikhon"
+  model: "simba-3.5"
+  language: "ru-RU"
+  # Speaking rate as in the Speechify UI: "1.0x" is the voice's own pace, "1.2x" is +20%.
+  rate: "1.0x"
+  # The jingle between the sections (project-relative path); empty = none.
+  jingle: "samples/fireball.mp3"
+  # Music bed under the narration (project-relative path; empty = no music; needs ffmpeg in
+  # the image). Volume: dB under the voice.
+  music: "samples/background.mp3"
+  music_volume: "-12dB"
+  output_format: "mp3_24000_128"
+
+topic:
+  name: "information technology: development, testing, operations and artificial intelligence"
+  # The channel's editorial charter, injected into the search and merge prompts:
+  # what the channel writes about and what stays out of scope.
+  editorial_focus: "The channel is a single IT digest for practitioners of every role: what changed this week in languages, frameworks, testing tools, infrastructure and AI — and what is worth trying. The angle is always the daily work of IT professionals: code, builds, tests, deployments, operations, models and the tools around them. Corporate earnings, executive moves and vendor marketing are out of scope unless they change what practitioners use or how they work."
+  # Who counts as industry leaders (feeds the "Impact scale" scoring criterion).
+  key_players: "Microsoft (GitHub, Azure, VS Code, .NET), Google, Apple, JetBrains, OpenAI, Anthropic, Meta, Kubernetes and the CNCF ecosystem, Docker, HashiCorp, Red Hat/Ansible, GitLab, cloud providers (AWS, Azure, GCP), Cloudflare, Playwright (Microsoft), Selenium, Cypress, the Rust, Python, Node.js, Java/OpenJDK, Go and Kotlin projects, framework communities (React, Vue, Svelte, Next.js, Spring, Django, Rails), AI coding tools (GitHub Copilot, Cursor, Claude Code, Codex)"
+  # Industry-changing events (the 4-point scoring criterion).
+  landmark_events: "major releases of languages, frameworks and developer tools with breaking changes that force migrations, new Kubernetes and key CNCF project versions, releases of new foundation models (LLM, video, audio) and major AI updates from market leaders, serious vulnerabilities (CVEs) and high-profile outages of major services, shifts in industry practices (IaC and GitOps, platform engineering, AI-assisted development and testing), significant editor and IDE releases"
+  # Practically valuable events (the 3-point scoring criterion).
+  practical_events: "new open-source tools for development, automated and load testing, pipelines, monitoring and IaC, platform and framework API updates, AI coding and testing assistants that change the workflow, useful features for development, QA and operations teams, debugging, profiling and performance techniques with numbers"
+  # Industry resonance (the 3-point scoring criterion).
+  industry_events: "vendor license and pricing changes (as with HashiCorp and Redis), acquisitions and investments in DevTools and AI companies, conflicts and forks in open-source communities, end-of-support and deprecation timelines, major developer surveys and research, changing security requirements (SBOM, regulation) and important tech legislation; corporate earnings and executive news are out of scope for this channel"
+  # Which characteristics and figures the fact-checker looks for first.
+  metrics_hint: "what exactly changed in the release (release-notes highlights, breaking changes, migration guides), supported versions and compatibility, benchmark numbers (compile and run time, memory, bundle size, model quality), exact model parameters, context window size and price per million tokens, run speed and stability of test platforms, CVE severity and affected versions, license and pricing"
+  # Target audience of the channel.
+  audience: "IT professionals of every role — developers, QA engineers, DevOps engineers and SREs, team leads — who want one issue covering what changed across the languages, tools, infrastructure and AI they use daily; not executives or investors"

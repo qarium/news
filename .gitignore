@@ -1,2 +1,4 @@
 .idea/
 .venv/
+.artifacts/
+.DS_Store

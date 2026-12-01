@@ -1,8 +1,9 @@
 language: python
 
-image: qarium/goga-python-3.14:2.1
+image: news-goga:2.1
+dockerfile: .goga/Dockerfile
 
-.base-ref: &base-ref release/2.1.0
+.base-ref: &base-ref master
 
 topics:
   base_ref: *base-ref

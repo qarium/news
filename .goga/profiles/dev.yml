@@ -8,11 +8,12 @@ communication_language: "Russian"
 # Delivery groups for the workflow agents — per-topic tuning.
 agents:
   # Each group = the agent name + its full launch env — swap freely per topic.
-  # The lead agent — runs the five pipeline stages (search…article) and directs the assistants.
+  # The lead agent — runs the six pipeline stages (search…audio) and directs the assistants.
   lead:
     agent: "claude"
     env:
       ANTHROPIC_MODEL: "opus"
+      ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.3[1m]"
       ANTHROPIC_BASE_URL: "https://api.z.ai/api/anthropic"
   # Search-stage fact work and skepticism (fact-checker, hype-filter).
   analyst:
@@ -33,17 +34,39 @@ agents:
       CODEX_MODEL: "gpt-6-astra"
       CODEX_REASONING: "xhigh"
 
+# Audio version of the article (the `audio` stage): Speechify narration settings.
+audio:
+  intro: "С вами QArium и вы слушаете выпуск новостей о разработке."
+  outro: "Спасибо за прослушивание. Подписывайтесь на канал QArium, чтобы не пропустить новые выпуски новостей о разработке."
+  # Speechify voice "Vladimir" (ru-RU, male); the id differs from the display name.
+  # Other ids: GET https://api.speechify.ai/v1/voices?type=shared&locale=ru&model=simba-3.5
+  voice_id: "tikhon"
+  model: "simba-3.5"
+  language: "ru-RU"
+  # Speaking rate as in the Speechify UI: "1.0x" is the voice's own pace, "1.2x" is +20%.
+  rate: "1.0x"
+  # The jingle between the sections (project-relative path); empty = none.
+  jingle: "samples/fireball.mp3"
+  # Music bed under the narration (project-relative path; empty = no music; needs ffmpeg in
+  # the image). Volume: dB under the voice.
+  music: "samples/background.mp3"
+  music_volume: "-12dB"
+  output_format: "mp3_24000_128"
+
 topic:
-  name: "software development"
+  name: "programming languages, frameworks and developer tools"
+  # The channel's editorial charter, injected into the search and merge prompts:
+  # what the channel writes about and what stays out of scope.
+  editorial_focus: "The channel is for working developers: what changed in their languages, frameworks, editors and tools, and what is worth trying this week. The angle is always the developer's daily work — code, debugging, builds, tests, workflow. Corporate strategy, earnings, M&A, executive moves and vendor marketing are out of scope unless they change what developers use or how they work."
   # Who counts as industry leaders (feeds the "Impact scale" scoring criterion).
-  key_players: "Microsoft (VS Code, TypeScript, GitHub), JetBrains, Google (Go, Android), Apple (Xcode, Swift), Rust Foundation, Python Software Foundation, Oracle (Java), .NET (Microsoft), GitHub Copilot, Cursor"
+  key_players: "language and platform makers: Microsoft (TypeScript, .NET, VS Code, GitHub), JetBrains, Google (Go, Chrome/V8, Android), Apple (Xcode, Swift), the Rust, Python, Node.js, Java/OpenJDK and Kotlin projects; frameworks: React, Vue, Svelte, Next.js, Spring, Django, Rails; AI coding tools: GitHub Copilot, Cursor, Claude Code, Codex"
   # Industry-changing events (the 4-point scoring criterion).
-  landmark_events: "major releases of languages and frameworks (TypeScript, Rust, Go, Python, Java, .NET), significant IDE and developer tooling updates, loud ecosystem incidents (supply chain attacks, pulled packages, broken releases), shifts in coding approaches (AI pair programming, local code models)"
+  landmark_events: "major releases of languages and frameworks (TypeScript, Rust, Go, Python, Java, Kotlin, C#, Node.js, React, Next.js), breaking changes and deprecations that force migrations, significant editor and IDE releases (VS Code, JetBrains IDEs, Neovim), new AI coding assistants and agents that change the workflow, loud ecosystem incidents (supply chain attacks, pulled packages, broken releases)"
   # Practically valuable events (the 3-point scoring criterion).
-  practical_events: "new open-source libraries and tools, development platform API updates, useful features for developers in IDEs, editors and CI"
+  practical_events: "new open-source libraries, CLI tools, extensions and plugins, linters, formatters, test runners and build tools, language features shown in practice, debugging and profiling techniques, CI and local-environment improvements, performance tips with numbers"
   # Industry resonance (the 3-point scoring criterion).
-  industry_events: "acquisitions and investments in DevTools companies, license and policy changes by vendors, hiring and salary trends in development, major industry research (Stack Overflow Survey, Octoverse)"
+  industry_events: "end-of-support and deprecation timelines, license and pricing changes of developer tools, ecosystem conflicts and forks, major developer surveys and research (Stack Overflow Survey, Octoverse, JetBrains), hiring and salary trends; corporate earnings, M&A and executive news are out of scope for this channel"
   # Which characteristics and figures the fact-checker looks for first.
-  metrics_hint: "compilation and runtime performance, benchmark comparisons against competitors, supported versions and compatibility, breaking changes and migration guides, prices and licenses, package ecosystem size and growth rate"
+  metrics_hint: "what exactly changed in the release (with the release-notes highlights), benchmark numbers (compile and run time, memory, bundle size), supported versions and compatibility, breaking changes and migration guides, editor and IDE support, license and pricing"
   # Target audience of the channel.
-  audience: "developers (backend, frontend, mobile), tech leads and architects, who value the practical utility of new tools, performance and code quality"
+  audience: "working developers — backend, frontend, mobile — who want to know what changed in the languages and tools they use and what is worth trying this week; not architects or executives"

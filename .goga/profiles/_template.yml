@@ -20,7 +20,7 @@ communication_language: "Russian"
 # Delivery groups for the workflow agents — per-topic tuning.
 agents:
   # Each group = the agent name + its full launch env — swap freely per topic.
-  # The lead agent — runs the five pipeline stages (search…article) and directs the assistants.
+  # The lead agent — runs the six pipeline stages (search…audio) and directs the assistants.
   lead:
     agent: "claude"
     env:
@@ -44,8 +44,38 @@ agents:
     env:
       CODEX_MODEL: "gpt-6-astra"
       CODEX_REASONING: "xhigh"
+# Audio version of the article (the `audio` stage): Speechify narration settings.
+audio:
+  # Spoken before the article title, in the content language.
+  intro: "<intro phrase, e.g.: You are listening to the issue of the channel>"
+  # Spoken after the last chapter, behind the final sample; empty = no outro.
+  outro: "<outro phrase, e.g.: Thanks for listening; subscribe for the next issue>"
+  # Speechify voice id. The API field is display_name and the id may differ from it
+  # ("Vladimir" is id `tikhon`). List the voices of the content language with:
+  #   curl "https://api.speechify.ai/v1/voices?type=shared&locale=ru&model=simba-3.5" \
+  #     -H "Authorization: Bearer $SPEECHIFY_API_KEY"
+  # Set to "" to prepare the narration script only and skip synthesis.
+  voice_id: "tikhon"
+  model: "simba-3.5"
+  language: "ru-RU"
+  # Speaking rate as in the Speechify UI: "1.0x" is the voice's own pace, "1.2x" is +20%
+  # (0.5x to 100x); keywords (slow, fast…) and percentages ("+15%") work too.
+  rate: "1.0x"
+  # The jingle between the sections: a project-relative path; empty = none.
+  jingle: "samples/fireball.mp3"
+  # Optional music bed under the narration: a project-relative path. Empty = no music.
+  # Needs ffmpeg in the image (see .goga/Dockerfile). Volume: the bed's level under the
+  # voice, in dB.
+  music: "samples/background.mp3"
+  music_volume: "-12dB"
+  # MP3 only: the synthesizer stitches MPEG frames, so the sample rate must match samples/.
+  output_format: "mp3_24000_128"
+
 topic:
   name: "<topic name in the nominative case, e.g.: space industry>"
+  # Optional editorial charter of the channel, injected into the search and merge prompts:
+  # what the issue writes about and what stays out of scope. Remove or leave empty for none.
+  editorial_focus: "<e.g.: the channel is about engineering in practice; finance news is out of scope>"
   # Who counts as industry leaders (feeds the "Impact scale" scoring criterion):
   key_players: "<the largest companies and figures of the topic>"
   # Industry-changing events (the 4-point scoring criterion):

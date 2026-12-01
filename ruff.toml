@@ -1,0 +1,4 @@
+# Lint and format for scripts/: ruff check . && ruff format .
+# 96 columns; the pipeline image runs Python 3.12.
+line-length = 96
+target-version = "py312"

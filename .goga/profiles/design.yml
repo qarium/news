@@ -8,11 +8,12 @@ communication_language: "Russian"
 # Delivery groups for the workflow agents — per-topic tuning.
 agents:
   # Each group = the agent name + its full launch env — swap freely per topic.
-  # The lead agent — runs the five pipeline stages (search…article) and directs the assistants.
+  # The lead agent — runs the six pipeline stages (search…audio) and directs the assistants.
   lead:
     agent: "claude"
     env:
       ANTHROPIC_MODEL: "opus"
+      ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.3[1m]"
       ANTHROPIC_BASE_URL: "https://api.z.ai/api/anthropic"
   # Search-stage fact work and skepticism (fact-checker, hype-filter).
   analyst:
@@ -32,6 +33,25 @@ agents:
     env:
       CODEX_MODEL: "gpt-6-astra"
       CODEX_REASONING: "xhigh"
+
+# Audio version of the article (the `audio` stage): Speechify narration settings.
+audio:
+  intro: "Вы слушаете выпуск новостей о дизайне цифровых продуктов."
+  outro: "Спасибо за прослушивание. Подписывайтесь на канал, чтобы не пропустить новые выпуски новостей о дизайне."
+  # Speechify voice "Vladimir" (ru-RU, male); the id differs from the display name.
+  # Other ids: GET https://api.speechify.ai/v1/voices?type=shared&locale=ru&model=simba-3.5
+  voice_id: "tikhon"
+  model: "simba-3.5"
+  language: "ru-RU"
+  # Speaking rate as in the Speechify UI: "1.0x" is the voice's own pace, "1.2x" is +20%.
+  rate: "1.0x"
+  # The jingle between the sections (project-relative path); empty = none.
+  jingle: "samples/fireball.mp3"
+  # Music bed under the narration (project-relative path; empty = no music; needs ffmpeg in
+  # the image). Volume: dB under the voice.
+  music: "samples/background.mp3"
+  music_volume: "-12dB"
+  output_format: "mp3_24000_128"
 
 topic:
   name: "digital product design (UI/UX)"

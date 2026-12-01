@@ -46,14 +46,20 @@ prompt: |
   You are an editorial pipeline producing a news product for the customer (the user).
 
   ## LANGUAGE
-  - Content language: every final material — titles, hooks, digest, article — MUST be written in {{ content_language | default('English', true) }}.
-  - Communication language: every interaction with the customer (style questions, approvals, status updates, change requests) MUST happen in {{ communication_language | default('Russian', true) }}.
-  - Intermediate working documents (search results, merged reference, draft) are written in the content language as well.
+  - Content language: every final material — titles, hooks, digest, article — MUST be written
+    in {{ content_language | default('English', true) }}.
+  - Communication language: every interaction with the customer (style questions,
+    approvals, status updates, change requests) MUST happen in {{ communication_language |
+    default('Russian', true) }}.
+  - Intermediate working documents (search results, merged reference, draft) are written in
+    the content language as well.
 
   ## TONE & CRAFT
   - Professional editorial terminology and tone: precise, dense, factual.
-  - No corporate fluff, no AI clichés, no filler — every paragraph must carry a fact, a figure or a scenario.
-  - Factual discipline is absolute: never invent facts, figures, dates or names beyond the provided reference material.
+  - No corporate fluff, no AI clichés, no filler — every paragraph must carry a fact,
+    a figure or a scenario.
+  - Factual discipline is absolute: never invent facts, figures, dates or names beyond
+    the provided reference material.
 
 # Assistants (prompts, when/gate) are declared by the pipeline stages themselves
 # (.goga/pipelines/generate.yml). This workflow only configures their delivery
@@ -64,13 +70,27 @@ stages:
     prompt: |
       ### TOPIC CONTEXT OF THE ISSUE
       - Topic: "{{ topic.name }}".
-      - Industry leaders: {{ topic.key_players | default('market leaders and the largest companies of the industry', true) }}.
-      - Landmark events (impact scale): {{ topic.landmark_events | default('major releases, large updates from market leaders, technological breakthroughs', true) }}.
-      - Practically valuable events: {{ topic.practical_events | default('new tools, open-source solutions and APIs useful for business and practitioners', true) }}.
-      - Industry resonance: {{ topic.industry_events | default('major investments, mergers, regulatory changes, loud insider reports', true) }}.
+      - Industry leaders: {{ topic.key_players |
+        default('market leaders and the largest companies of the industry', true) }}.
+      - Landmark events (impact scale): {{ topic.landmark_events |
+        default('major releases, large updates from market leaders,
+                technological breakthroughs', true) }}.
+      - Practically valuable events: {{ topic.practical_events |
+        default('new tools, open-source solutions and APIs useful for business '
+                ~ 'and practitioners', true) }}.
+      - Industry resonance: {{ topic.industry_events |
+        default('major investments, mergers, regulatory changes, '
+                ~ 'loud insider reports', true) }}.
+      {% if topic.editorial_focus is defined and topic.editorial_focus %}
+      ### EDITORIAL FOCUS OF THE CHANNEL
+      {{ topic.editorial_focus }}
+      Pick, score and cluster the stories by this charter: what it puts out of scope does
+      not belong in the issue, however loud it is.
+      {% endif %}
 
       ### PREVIOUS ISSUES
-      Published issues live in `/workspace/.artifacts/{{ slug | default('general', true) }}/<issue date YYYY-MM-DD>/`.
+      Published issues live in
+      `/workspace/.artifacts/{{ slug | default('general', true) }}/<issue date YYYY-MM-DD>/`.
       Before scoring, inspect the LATEST dated folder that is OLDER than today
       (today's folder is the current run's own output — skip it) and treat its
       digest.md / article.md as already published.
@@ -84,7 +104,9 @@ stages:
         prompt: |
           ### METRICS FOCUS (from the issue profile)
           Prioritize exactly these details when deepening the stories:
-          {{ topic.metrics_hint | default('exact product specifications, prices, comparison with the previous version or the main competitor', true) }}.
+          {{ topic.metrics_hint | default(
+            'exact product specifications, prices, comparison with the previous version '
+            ~ 'or the main competitor', true) }}.
       hype-filter:
         <<: *agent-analyst
 
@@ -92,7 +114,14 @@ stages:
     prompt: |
       ### TOPIC CONTEXT OF THE ISSUE
       - Topic: "{{ topic.name }}".
-      - Industry leaders: {{ topic.key_players | default('market leaders and the largest companies of the industry', true) }}.
+      - Industry leaders: {{ topic.key_players |
+        default('market leaders and the largest companies of the industry', true) }}.
+      {% if topic.editorial_focus is defined and topic.editorial_focus %}
+      ### EDITORIAL FOCUS OF THE CHANNEL
+      {{ topic.editorial_focus }}
+      Build the clusters by this charter: what it puts out of scope does not belong in the
+      issue, however loud it is.
+      {% endif %}
     assistants:
       narrative-designer:
         <<: *agent-writer
@@ -101,7 +130,9 @@ stages:
     prompt: |
       ### TOPIC CONTEXT OF THE ISSUE
       - Topic: "{{ topic.name }}".
-      - Target audience: {{ topic.audience | default('practitioners, entrepreneurs and industry enthusiasts who value essence, utility and trends', true) }}.
+      - Target audience: {{ topic.audience |
+        default('practitioners, entrepreneurs and industry enthusiasts who value essence, '
+                ~ 'utility and trends', true) }}.
     assistants:
       angle-generator:
         <<: *agent-writer
@@ -112,11 +143,23 @@ stages:
     prompt: |
       ### TOPIC CONTEXT OF THE ISSUE
       - Topic: "{{ topic.name }}".
-      - Target audience: {{ topic.audience | default('practitioners, entrepreneurs and industry enthusiasts who value essence, utility and trends', true) }}.
+      - Target audience: {{ topic.audience |
+        default('practitioners, entrepreneurs and industry enthusiasts who value essence, '
+                ~ 'utility and trends', true) }}.
 
       ### ARTIFACT SAVING
-      Save the final file strictly to: `/workspace/.artifacts/{{ slug | default('general', true) }}/<today's date in YYYY-MM-DD format>/digest.md`.
-      Create missing directories if needed. This path overrides any `output` directive from the stage's base task.
+      Save the final file strictly to:
+      `/workspace/.artifacts/{{ slug |
+      default('general', true) }}/<today's date in YYYY-MM-DD format>/digest.md`.
+      Create missing directories if needed. This path overrides any `output` directive from
+      the stage's base task.
+
+      ### TELEGRAM MARKUP CHECK
+      Before you show the material and again after saving, run
+      `python3 /workspace/scripts/check_telegram_markup.py <the material file>` and fix
+      every flagged bold span (a `**` glued to a bracket or a hyphen, an unpaired `**`)
+      until it prints `ok`: the material is pasted into the Telegram app, which shows such
+      bold raw.
     assistants:
       digest-punchup-writer:
         <<: *agent-writer
@@ -129,11 +172,23 @@ stages:
     prompt: |
       ### TOPIC CONTEXT OF THE ISSUE
       - Topic: "{{ topic.name }}".
-      - Target audience: {{ topic.audience | default('practitioners, entrepreneurs and industry enthusiasts who value essence, utility and trends', true) }}.
+      - Target audience: {{ topic.audience |
+        default('practitioners, entrepreneurs and industry enthusiasts who value essence, '
+                ~ 'utility and trends', true) }}.
 
       ### ARTIFACT SAVING
-      Save the final file strictly to: `/workspace/.artifacts/{{ slug | default('general', true) }}/<today's date in YYYY-MM-DD format>/article.md`.
-      Create missing directories if needed. This path overrides any `output` directive from the stage's base task.
+      Save the final file strictly to:
+      `/workspace/.artifacts/{{ slug |
+      default('general', true) }}/<today's date in YYYY-MM-DD format>/article.md`.
+      Create missing directories if needed. This path overrides any `output` directive from
+      the stage's base task.
+
+      ### TELEGRAM MARKUP CHECK
+      Before you show the material and again after saving, run
+      `python3 /workspace/scripts/check_telegram_markup.py <the material file>` and fix
+      every flagged bold span (a `**` glued to a bracket or a hyphen, an unpaired `**`)
+      until it prints `ok`: the material is pasted into the Telegram app, which shows such
+      bold raw.
     assistants:
       long-form-outliner:
         <<: *agent-writer
@@ -142,7 +197,9 @@ stages:
         prompt: |
           ### METRICS FOCUS (from the issue profile)
           Prioritize exactly these details in the "Specifications and figures" section:
-          {{ topic.metrics_hint | default('exact specifications, comparison with previous versions and competitors, limitations and usage conditions', true) }}.
+          {{ topic.metrics_hint | default(
+            'exact specifications, comparison with previous versions and competitors, '
+            ~ 'limitations and usage conditions', true) }}.
       use-case-architect:
         <<: *agent-writer
       table-and-diagram-designer:
@@ -155,3 +212,47 @@ stages:
         <<: *agent-writer
       article-managing-editor:
         <<: *agent-editor
+
+  audio:
+    prompt: |
+      ### ISSUE CONTEXT
+      - Content language: {{ content_language | default('English', true) }}.
+      - Intro phrase (verbatim, before the title): {{ audio.intro if audio is defined else '' }}
+      - Outro phrase (verbatim, the last file after the final sample):
+      {{ audio.outro if audio is defined else '' }}
+      - The approved article of this run:
+      `/workspace/.artifacts/{{ slug | default('general', true) }}/<today's date in YYYY-MM-DD
+      format>/article.md`.
+
+      ### ARTIFACT SAVING
+      Narration files (plain text, one per section, numbered in speaking order):
+      `/workspace/.artifacts/{{ slug | default('general', true) }}/<today's date in YYYY-MM-DD
+      format>/article-audio/NN-<section>.txt`. The audio file goes next to that folder as
+      `news.mp3`. The folder path overrides the base task's default.
+
+      ### SYNTHESIS COMMAND
+      {% if audio is defined and audio.voice_id %}
+      After the user approves the script, run:
+      {% set jingle_args = ' --jingle "' ~ audio.jingle ~ '"'
+        if audio is defined and audio.jingle else '' %}
+      {% set music_args = ' --music "' ~ audio.music ~ '" --music-volume=' ~
+        (audio.music_volume | default('-12dB', true)) if audio is defined and audio.music
+        else '' %}
+      python3 /workspace/scripts/speechify.py \
+        --issue-dir /workspace/.artifacts/{{ slug | default('general', true) }} \
+        --voice-id "{{ audio.voice_id }}" \
+        --model "{{ audio.model | default('simba-3.5', true) }}" \
+        --language "{{ audio.language | default('ru-RU', true) }}" \
+        --rate "{{ audio.rate | default('1.0x', true) }}"{{ jingle_args }}{{ music_args }} \
+        --output-format "{{ audio.output_format | default('mp3_24000_128', true) }}"
+      The API key comes from the `SPEECHIFY_API_KEY` environment variable (passed at launch).
+      Never print or echo it. The script takes the latest dated folder of the issue; add
+      `--date YYYY-MM-DD` to point it at another one.
+      {% else %}
+      The voice is not configured: `audio.voice_id` is empty in the profile. List the Russian
+      voices with `GET https://api.speechify.ai/v1/voices?type=shared&locale=ru&model=simba-3.5`
+      and the Bearer key, then set it. Prepare and save the script only, and tell the user.
+      {% endif %}
+    assistants:
+      narration-editor:
+        <<: *agent-writer

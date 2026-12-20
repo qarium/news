@@ -179,8 +179,8 @@ description: search news and create digest and article
        experience or a concrete scenario), not like a sociologist running a survey.
 
     ### HUMANIZER PASS (AFTER THE TEXT IS WRITTEN):
-    Write the complete text first by the rules above — do not open the skill before the draft is
-    finished. Then read `skills/humanizer/SKILL.md` (project root) and apply it to your
+    Write the complete text first by the rules above — do not invoke the skill before the draft is
+    finished. Then invoke the `humanizer` skill (the Skill tool or `/humanizer`) and apply it to your
     ready text in embedded mode: mark the tells, rewrite, re-check the facts, write the final
     version. The skill is a content bar: its patterns apply in the content language, and its
     Voice rule for blog/column writing applies — keep the author's tone. Formatting is set by
@@ -235,8 +235,8 @@ description: search news and create digest and article
     - **Volume:** 1400–2300 characters.
 
     ### HUMANIZER PASS (AFTER THE TEXT IS WRITTEN):
-    Write the complete text first by the rules above — do not open the skill before the draft is
-    finished. Then read `skills/humanizer/SKILL.md` (project root) and apply it to your
+    Write the complete text first by the rules above — do not invoke the skill before the draft is
+    finished. Then invoke the `humanizer` skill (the Skill tool or `/humanizer`) and apply it to your
     ready text in embedded mode: mark the tells, rewrite, re-check the facts, write the final
     version. The skill is a content bar: its patterns apply in the content language, and its
     Voice rule for blog/column writing applies — keep the author's tone. Formatting is set by
@@ -441,8 +441,8 @@ description: search news and create digest and article
       lists.
 
     ### HUMANIZER PASS (AFTER THE TEXT IS WRITTEN):
-    Write the complete text first by the rules above — do not open the skill before the draft is
-    finished. Then read `skills/humanizer/SKILL.md` (project root) and apply it to your
+    Write the complete text first by the rules above — do not invoke the skill before the draft is
+    finished. Then invoke the `humanizer` skill (the Skill tool or `/humanizer`) and apply it to your
     ready text in embedded mode: mark the tells, rewrite, re-check the facts, write the final
     version. The skill is a content bar: its patterns apply in the content language, and its
     Voice rule for blog/column writing applies — keep the author's tone. Formatting is set by
@@ -521,8 +521,8 @@ description: search news and create digest and article
     ### HUMANIZER PASS (AFTER THE FILES ARE WRITTEN):
     The text you wrote or reworded — the transitions, the issue opening, compressed tables
     and diagrams, sentences reshaped for speech — goes through the humanizer. Only now,
-    with the files complete, read `skills/humanizer/SKILL.md` (project root) and
-    apply it to those paragraphs in embedded mode, in the content language: mark the tells,
+    with the files complete, invoke the `humanizer` skill (the Skill tool or `/humanizer`)
+    and apply it to those paragraphs in embedded mode, in the content language: mark the tells,
     rewrite, re-check that no fact changed. The article's own sentences carried over
     unchanged stay as they are. Save the final files.
 
@@ -679,6 +679,7 @@ merge:
 draft:
   title: Create draft of the publication
   depends_on: [merge]
+  skills: [humanizer]
   prompt: |
     input: /tmp/merge-result.md
     output: /tmp/draft.md
@@ -730,8 +731,8 @@ draft:
     - **No links:** The text must contain no URLs and no source mentions.
 
     ### HUMANIZER PASS (AFTER THE TEXT IS WRITTEN):
-    Write the complete text first by the rules above — do not open the skill before the draft is
-    finished. Then read `skills/humanizer/SKILL.md` (project root) and apply it to your
+    Write the complete text first by the rules above — do not invoke the skill before the draft is
+    finished. Then invoke the `humanizer` skill (the Skill tool or `/humanizer`) and apply it to your
     ready text in embedded mode: mark the tells, rewrite, re-check the facts, write the final
     version. The skill is a content bar: its patterns apply in the content language, and its
     Voice rule for blog/column writing applies — keep the author's tone. Formatting is set by
@@ -754,6 +755,7 @@ digest:
   title: Create digest
   depends_on: [draft]
   communication: true
+  skills: [humanizer]
   prompt: |
     input: /tmp/draft.md
     output: /tmp/digest.md
@@ -807,8 +809,8 @@ digest:
       (replace with "by industry estimates" or "according to press reports").
 
     ### HUMANIZER PASS (AFTER THE TEXT IS WRITTEN):
-    Write the complete text first by the rules above — do not open the skill before the draft is
-    finished. Then read `skills/humanizer/SKILL.md` (project root) and apply it to your
+    Write the complete text first by the rules above — do not invoke the skill before the draft is
+    finished. Then invoke the `humanizer` skill (the Skill tool or `/humanizer`) and apply it to your
     ready text in embedded mode: mark the tells, rewrite, re-check the facts, write the final
     version. The skill is a content bar: its patterns apply in the content language, and its
     Voice rule for blog/column writing applies — keep the author's tone. Formatting is set by
@@ -828,9 +830,11 @@ digest:
   assistants:
     digest-punchup-writer:
       prompt: *punchup-writer-prompt
+      skills: [humanizer]
       when: message
     digest-standup-writer:
       prompt: *standup-writer-prompt
+      skills: [humanizer]
       when: message
     digest-managing-editor:
       prompt: *managing-editor-prompt
@@ -841,6 +845,7 @@ article:
   title: Create article
   depends_on: [draft]
   communication: true
+  skills: [humanizer]
   prompt: |
     input: /tmp/draft.md
     output: /tmp/article.md
@@ -909,8 +914,8 @@ article:
       the Telegram app shows such bold as raw asterisks.
 
     ### HUMANIZER PASS (AFTER THE TEXT IS WRITTEN):
-    Write the complete text first by the rules above — do not open the skill before the draft is
-    finished. Then read `skills/humanizer/SKILL.md` (project root) and apply it to your
+    Write the complete text first by the rules above — do not invoke the skill before the draft is
+    finished. Then invoke the `humanizer` skill (the Skill tool or `/humanizer`) and apply it to your
     ready text in embedded mode: mark the tells, rewrite, re-check the facts, write the final
     version. The skill is a content bar: its patterns apply in the content language, and its
     Voice rule for blog/column writing applies — keep the author's tone. Formatting is set by
@@ -950,14 +955,17 @@ article:
       when: message
     long-form-writer:
       prompt: *long-form-writer-prompt
+      skills: [humanizer]
       when: message
     # Substitutions of the assistant prompts declared in .assistant-prompts
     # at the top of the body.
     article-punchup-writer:
       prompt: *punchup-writer-prompt
+      skills: [humanizer]
       when: message
     article-standup-writer:
       prompt: *standup-writer-prompt
+      skills: [humanizer]
       when: message
     article-managing-editor:
       prompt: *managing-editor-prompt
@@ -989,4 +997,5 @@ audio:
   assistants:
     narration-editor:
       prompt: *narration-editor-prompt
+      skills: [humanizer]
       when: message

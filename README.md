@@ -62,9 +62,11 @@ hint).
 
 Every writer — the `draft`/`digest`/`article` stage agents, the style writers, the long-form
 writer and the narration editor (on its transitions and reworded sentences) — first produces
-the text and only then applies the [humanizer](skills/humanizer/SKILL.md)
-skill to the finished draft as an editorial pass, content patterns only (the project copy of
-the skill has its formatting rules removed; formatting stays with the stage prompts).
+the text and only then runs the [humanizer](.goga/skills/humanizer/SKILL.md) skill —
+invoked by name (the Skill tool or `/humanizer`), not read from a file — as an editorial
+pass on the finished draft, content patterns only (the project copy of the skill has its
+formatting rules removed; formatting stays with the stage prompts). The pipeline image
+registers `.goga/skills` with the agents via `goga connect --skills` (see the Dockerfile).
 
 ## Topic profiles
 
@@ -166,10 +168,10 @@ Results are written to (git-ignored):
 │   ├── pipelines/          # pipeline stages: prompts and stage assistants (inline declarations)
 │   ├── workflows/          # run agent + env, assistant delivery groups (from the profile's
 │   │                       # agents block), master prompt, topic context, artifact paths
-│   └── profiles/           # topic profiles (it, ai, dev, devops, qa, design, product)
+│   ├── profiles/           # topic profiles (it, ai, dev, devops, qa, design, product)
+│   └── skills/             # agent skills — the Dockerfile connects them to the agents
+│       └── humanizer/SKILL.md  # the writers' editorial pass, invoked by name (content only)
 ├── samples/                # the jingle and the music bed (MP3)
-├── skills/
-│   └── humanizer/SKILL.md  # humanizer skill — the writers' editorial pass (content only)
 └── scripts/
     ├── check_telegram_markup.py  # bold spans the Telegram app would render raw
     └── speechify.py          # Speechify synthesis: chunks the narration, stitches, mixes the bed

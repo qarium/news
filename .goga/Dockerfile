@@ -14,3 +14,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 USER goga
+
+# .goga/skills becomes the agents' named skill set (the Skill tool or /humanizer), so
+# stage prompts invoke the skill by name instead of reading SKILL.md as a file.
+COPY --chown=goga:goga  . /tmp/project
+RUN goga connect --skills /tmp/project/.goga/skills && rm -rf /tmp/project
